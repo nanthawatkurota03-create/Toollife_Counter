@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>ToolLife Tracker</title>
+<meta name="claude:search" content="แอปติดตามอายุการใช้งานเครื่องมือ (Tool Life) ของเครื่องกลึงและเครื่องเจียร บันทึกการเปลี่ยนมีดกลึงหรือหินเจียร และดู Dashboard สถานะปกติ ใกล้ถึง เกินกำหนด พร้อมแอนิเมชันอัปเดตแบบเรียลไทม์ คล้ายแดชบอร์ดบำรุงรักษาในโรงงาน">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5fa;--card:#fff;--tx:#1b1d3a;--mu:#6b6f8d;--bd:#e3e5f1;--soft:#eef0fb;--pr:#4338ca;--pr2:#312e81;--on-pr:#fff;--ok:#0f9d7a;--wn:#d98a00;--er:#dc2626;--okb:#e3f6f0;--wnb:#fdf1d8;--erb:#fde6e6;--sh:0 1px 2px rgba(35,32,110,.06),0 8px 24px rgba(35,32,110,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0f1024;--card:#181a36;--tx:#eceefc;--mu:#9a9eca;--bd:#2a2d52;--soft:#20234a;--pr:#8b87ff;--pr2:#c4c2ff;--on-pr:#0f1024;--ok:#34d3a6;--wn:#f5b942;--er:#ff6b6b;--okb:#12332e;--wnb:#3a2e12;--erb:#3d1b24;--sh:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1024;--card:#181a36;--tx:#eceefc;--mu:#9a9eca;--bd:#2a2d52;--soft:#20234a;--pr:#8b87ff;--pr2:#c4c2ff;--on-pr:#0f1024;--ok:#34d3a6;--wn:#f5b942;--er:#ff6b6b;--okb:#12332e;--wnb:#3a2e12;--erb:#3d1b24;--sh:none}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.hide{display:none!important}
+
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.top{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;min-height:58px}
+.brand{border:0;background:none;font-weight:700;font-size:18px;cursor:pointer;margin-right:auto;padding:6px 0}
+.back{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}
+.ico{border:1px solid var(--bd);background:var(--card);width:38px;height:38px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 120px}
+
+/* หน้าหลัก: สองทางเข้า */
+.home{max-width:560px;margin:0 auto}
+.home h1{font-size:clamp(26px,6vw,34px);margin:8px 0 4px;letter-spacing:-.02em}
+.home p{color:var(--mu);margin:0 0 24px}
+.big{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;border-radius:22px;padding:26px 24px;cursor:pointer;margin-bottom:16px;border:0}
+.big b{font-size:24px;letter-spacing:-.01em}.big span{font-size:15px;opacity:.9}
+.big.rec{background:var(--pr);color:var(--on-pr);min-height:150px;justify-content:center;box-shadow:var(--sh)}
+.big.rec svg{width:34px;height:34px;margin-bottom:6px}
+.big.dsh{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px}
+.p-er{background:var(--erb);color:var(--er)}.p-wn{background:var(--wnb);color:var(--wn)}.p-ok{background:var(--okb);color:var(--ok)}
+details{margin-top:28px;color:var(--mu);font-size:14px}summary{cursor:pointer}
+.mini{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.mini button{border:1px solid var(--bd);background:var(--card);padding:9px 14px;border-radius:10px;cursor:pointer}
+
+/* Dashboard */
+h2{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu)}
+.mix{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft);margin:20px 0 10px}.mix i{display:block;height:100%}
+.leg{display:flex;gap:22px;flex-wrap:wrap;color:var(--mu);font-size:14px}.leg b{color:var(--tx);font-size:18px;margin-right:4px}.leg span{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%}
+.row2{display:flex;gap:8px;margin:24px 0 12px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
+.seg button{border:1px solid var(--bd);background:var(--card);padding:7px 14px;border-radius:99px;cursor:pointer;color:var(--mu)}
+.seg button.on{background:var(--pr);border-color:var(--pr);color:var(--on-pr);font-weight:600}
+.tabs{display:flex;background:var(--soft);padding:4px;border-radius:12px;gap:2px;width:max-content;margin-top:16px}
+.tabs button{border:0;background:none;padding:7px 16px;border-radius:9px;cursor:pointer;color:var(--mu);font-weight:500}
+.tabs button.on{background:var(--card);color:var(--tx);font-weight:600}
+.list{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.r{display:grid;grid-template-columns:170px 1fr 130px 118px;gap:20px;align-items:center;padding:16px 20px;border-top:1px solid var(--bd);position:relative}
+.r:first-child{border-top:0}.r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.s-ok{--c:var(--ok)}.s-wn{--c:var(--wn)}.s-er{--c:var(--er)}
+.mc b{display:block;font-size:17px;font-weight:600}.mc span{color:var(--mu);font-size:13px}
+.track{position:relative;height:12px;border-radius:99px;background:var(--soft)}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--c);overflow:hidden}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--mu);opacity:.55}
+.nums{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-top:7px;gap:10px}.nums b{color:var(--tx)}
+.eta{text-align:right}.eta b{display:block;font-size:16px;font-weight:600}.eta span{font-size:12px;color:var(--mu)}
+.chip{justify-self:end;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.s-ok .chip{background:var(--okb);color:var(--ok)}.s-wn .chip{background:var(--wnb);color:var(--wn)}.s-er .chip{background:var(--erb);color:var(--er)}
+.s-er .chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+.empty{padding:36px 24px;text-align:center;color:var(--mu)}
+.log{display:grid;grid-template-columns:110px 1fr auto;gap:14px;padding:13px 20px;border-top:1px solid var(--bd);font-size:14px}.log:first-child{border-top:0}.log .d,.log .by{color:var(--mu)}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--pr);color:var(--on-pr);border:0;border-radius:99px;padding:16px 26px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 8px 24px rgba(35,32,110,.35);display:flex;align-items:center;gap:10px}
+.fab svg{width:20px;height:20px}
+
+/* ป้าย LIVE */
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ok);background:var(--okb);padding:5px 12px;border-radius:99px}
+.live.off{color:var(--er);background:var(--erb)}
+.live i{position:relative;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;opacity:0}
+
+/* แจ้งเตือน */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top,0px));z-index:20;display:flex;flex-direction:column;gap:10px;width:min(440px,calc(100% - 28px));pointer-events:none}
+.toast{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px 12px 16px 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--c);box-shadow:0 12px 32px rgba(20,18,70,.28);transition:opacity .3s,transform .3s}
+.toast.out{opacity:0;transform:translateY(-10px) scale(.97)}
+.toast .bell{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--c)}
+.toast.s-wn .bell{background:var(--wnb)}.toast.s-er .bell{background:var(--erb)}
+.toast .bell svg{width:20px;height:20px;transform-origin:50% 10%}
+.toast b{display:block;font-size:15px}.toast .tx{display:block;font-size:13px;color:var(--mu)}
+.toast button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px}
+.toast .bar{display:none;position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+  .toast{animation:tin .5s cubic-bezier(.34,1.56,.64,1) backwards}
+  .toast .bell svg{animation:ring 1s ease-in-out .3s 3}
+  .toast .bar{display:block;animation:drain 8s linear forwards}
+  .r.s-wn::before,.r.s-er::before{animation:glow 1.8s ease-in-out infinite}
+  .r.s-er::before{animation-duration:.9s}
+  .s-wn .chip,.s-er .chip{animation:cring 2.2s ease-out infinite}
+  .s-er .chip{animation-duration:1.2s}
+  @keyframes tin{from{opacity:0;transform:translateY(-24px) scale(.94)}}
+  @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+  @keyframes drain{to{transform:scaleX(0)}}
+  @keyframes glow{50%{box-shadow:0 0 14px 3px var(--c)}}
+  @keyframes cring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
+}
+
+/* ฟอร์มบันทึก */
+.panel{max-width:480px;margin:0 auto}
+.panel h2{font-size:26px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;box-shadow:var(--sh);margin-top:16px}
+label{display:block;font-size:13px;font-weight:500;color:var(--mu);margin:16px 0 6px}label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);min-height:50px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.now{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px;color:var(--mu)}.now b{color:var(--tx)}
+.btn{width:100%;margin-top:20px;padding:15px;background:var(--pr);color:var(--on-pr);border:0;border-radius:13px;font-weight:600;font-size:17px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--bd);margin-top:10px;font-weight:500}
+.btn:disabled{opacity:.6}
+.m-ok{margin-top:16px;padding:14px;border-radius:12px;background:var(--okb);color:var(--ok);font-weight:600;text-align:center}
+.m-er{margin-top:16px;padding:14px;border-radius:12px;background:var(--erb);color:var(--er);font-weight:600;text-align:center}
+
+@media(max-width:760px){
+  .top{padding:8px 14px}main{padding:18px 14px 120px}
+  .r{grid-template-columns:1fr auto;gap:10px 12px;padding:14px 16px}.pg{grid-column:1/-1;order:3}
+  .eta{grid-column:1/-1;order:4;text-align:left;display:flex;gap:8px;align-items:baseline}
+  .log{grid-template-columns:90px 1fr}.log .by{grid-column:2}
+  .fab{left:14px;right:14px;justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){
+  .big{transition:transform .12s}.big:active{transform:scale(.98)}
+  .track i,.mix i{transition:width .9s cubic-bezier(.22,1,.36,1)}
+  .track i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:sweep 3.2s ease-in-out infinite}
+  .r.new{animation:rin .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*60ms)}
+  .r.flash{animation:flash 1.6s ease-out}
+  .s-er .chip::before{animation:blink 1.1s ease-in-out infinite}
+  .live:not(.off) i::after{animation:ping 1.8s ease-out infinite}
+  #headline,#subline{animation:fadeup .4s ease both}
+  @keyframes sweep{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+  @keyframes rin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes flash{0%{background:color-mix(in srgb,var(--c) 22%,transparent)}100%{background:transparent}}
+  @keyframes blink{50%{opacity:.25}}
+  @keyframes ping{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.4);opacity:0}}
+  @keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <button class="back hide" id="back" onclick="go('home')">← หน้าหลัก</button>
+  <button class="brand" onclick="go('home')">ToolLife Tracker</button>
+  <button class="ico" onclick="toggleTheme()" aria-label="สลับโหมดสว่าง/มืด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></header>
+
+<main>
+<!-- หน้าหลัก -->
+<section id="v-home" class="home">
+  <h1>ต้องการทำอะไร</h1>
+  <p>เลือกบันทึกการเปลี่ยนอุปกรณ์ หรือดูสถานะ Tool Life ทั้งหมด</p>
+  <button class="big rec" onclick="go('record')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <b>บันทึกการเปลี่ยนอุปกรณ์</b><span>เปลี่ยนมีดกลึง / หินเจียร แล้วเริ่มนับใหม่</span>
+  </button>
+  <button class="big dsh" onclick="go('dash')">
+    <b>ดู Dashboard</b><span id="home-sub">สถานะ Tool Life ของทุกเครื่อง</span>
+    <div class="pills" id="home-pills"></div>
+  </button>
+  <details>
+    <summary>เครื่องมือทดสอบ (ผู้ดูแลระบบ)</summary>
+    <div class="mini"><button onclick="mkDemo()">สร้างข้อมูลตัวอย่าง</button><button onclick="sim()">จำลองยอดผลิตเพิ่ม</button><button onclick="liveSim(this)">เริ่มจำลองสด</button></div>
+    <div id="admin-msg" style="margin-top:8px"></div>
+  </details>
+</section>
+
+<!-- Dashboard -->
+<section id="v-dash" class="hide">
+  <h2 id="headline"></h2><p class="sub" id="subline"></p>
+  <div class="mix" id="mix"></div><div class="leg" id="leg"></div>
+  <div class="tabs"><button id="tb-st" class="on" onclick="tab('st')">สถานะ</button><button id="tb-hi" onclick="tab('hi')">ประวัติ</button></div>
+  <div id="t-st">
+    <div class="row2"><div class="seg" id="seg"></div><span class="live" id="lv" role="status"><i></i><span id="lvt">กำลังเชื่อมต่อ…</span></span></div>
+    <div class="list" id="tools"></div>
+  </div>
+  <div id="t-hi" class="hide"><div class="row2"></div><div class="list" id="hist"></div></div>
+</section>
+
+<!-- ฟอร์มบันทึก -->
+<section id="v-record" class="hide panel">
+  <h2>บันทึกการเปลี่ยนอุปกรณ์</h2>
+  <p class="sub">บันทึกแล้วระบบจะเริ่มนับ Tool Life ใหม่ที่ 0</p>
+  <div class="card">
+    <label for="f-date">วันที่เปลี่ยน</label><input type="date" id="f-date">
+    <label for="f-mc">เครื่อง</label><select id="f-mc" onchange="onMc()"></select>
+    <label for="f-type">ชนิดอุปกรณ์</label><select id="f-type" onchange="onType()"></select>
+    <div class="now" id="now"></div>
+    <div class="two">
+      <div><label for="f-life">Tool Life (ชิ้น)</label><input type="number" id="f-life" min="1" inputmode="numeric"></div>
+      <div><label for="f-warn">เตือนที่ (%)</label><input type="number" id="f-warn" value="80" min="1" max="99" inputmode="numeric"></div>
+    </div>
+    <label for="f-src">ตัวนับยอดผลิตที่ใช้</label><select id="f-src"></select>
+    <label for="f-by">ผู้บันทึก</label><input id="f-by" placeholder="ชื่อ / รหัสพนักงาน" autocomplete="off">
+    <button class="btn" id="go" onclick="save()">บันทึกการเปลี่ยน</button>
+    <div id="msg" role="status"></div>
+    <div id="after" class="hide">
+      <button class="btn ghost" onclick="again()">บันทึกอีกรายการ</button>
+      <button class="btn ghost" onclick="go('dash')">ดู Dashboard</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<button class="fab hide" id="fab" onclick="go('record')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>บันทึกการเปลี่ยน</button>
+
+<script>
+/* ===== ตั้งค่า: วาง URL ของ Apps Script Web App (Code.gs) ที่นี่ เว้นว่าง = ใช้ localStorage ในเบราว์เซอร์นี้ ===== */
+var API="";
+var REFRESH_SEC=10;
+var TYPES={"หินเจียร (Grinding stone)":{p:"Grinding",life:3000},"มีดกลึง (Insert)":{p:"Lathe",life:1500},"ดอกกัด (Endmill)":{p:"Milling",life:2000}};
+var MACH=["Lathe-01","Lathe-02","Lathe-03","Grinding-01","Grinding-02","Grinding-03"];
+var FILTERS=[["","ทั้งหมด"],["Lathe","Lathe"],["Grinding","Grinding"]];
+var S={counters:{},tools:[],hist:[]},id=0,FL="",VIEWS=["home","dash","record"],lastOk=true,lastAt="",lastMs=0;
+var PREV={},PM=null,PC=null,raf=0,simT=0,RM=false,PST=null;
+try{RM=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function v(i){return document.getElementById(i).value}
+function $(i){return document.getElementById(i)}
+function opts(a){return a.map(function(x){return "<option>"+x+"</option>"}).join("")}
+
+/* ----- ข้อมูล ----- */
+function pull(cb){
+  if(API){fetch(API).then(function(r){return r.json()}).then(function(d){if(d&&d.error)throw new Error(d.error);return d}).then(cb,function(){cb(undefined)});return}
+  try{cb(JSON.parse(localStorage.getItem("tl_s")))}catch(e){cb(null)}
+}
+function push(cb){
+  if(API){fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(S)}).then(function(r){return r.json()}).then(function(){cb(true)}).catch(function(){cb(false)});return}
+  try{localStorage.setItem("tl_s",JSON.stringify(S));cb(true)}catch(e){cb(false)}
+}
+function adopt(d){S=d&&d.tools?d:{counters:{},tools:[],hist:[]};id=S.tools.reduce(function(m,t){return Math.max(m,t.id)},0)}
+function mk(type,mc,src,life,warn,date,base){return {id:++id,type:type,mc:mc,src:src,life:life,warn:warn,date:date,base:base,active:true}}
+function used(t){return Math.max(0,(S.counters[t.src]||0)-t.base)}
+function st(t){var p=used(t)/t.life*100;return p>=100?["เกิน Tool Life","er",p]:p>=t.warn?["ใกล้ถึง","wn",p]:["ปกติ","ok",p]}
+function eta(t){
+  var u=used(t),left=t.life-u;
+  if(left<=0)return ["เปลี่ยนทันที","เกินมา "+(u-t.life).toLocaleString()+" ชิ้น"];
+  var d=Math.max(1,Math.round((Date.now()-new Date(t.date).getTime())/864e5)),rate=u/d;
+  if(rate<=0)return ["-","ยังไม่มีข้อมูลอัตราใช้"];
+  return ["ประมาณ "+Math.ceil(left/rate)+" วัน","ที่อัตรา "+Math.round(rate).toLocaleString()+" ชิ้น/วัน"];
+}
+function load(){
+  pull(function(d){
+    lastOk=d!==undefined;if(d!==undefined)adopt(d);
+    var n=new Date();lastMs=n.getTime();lastAt=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);
+    checkAlerts();renderAll();tickLive();
+  });
+}
+
+/* ----- แอนิเมชัน: ตัวเลขนับขึ้น + แถบเลื่อนจากค่าเดิมไปค่าใหม่ ----- */
+function paint(el,x){
+  x=Math.round(x);
+  if(el.dataset.m==="u"){var l=+el.dataset.l;el.innerHTML="<b>"+x.toLocaleString()+"</b> / "+l.toLocaleString()+" ชิ้น ("+Math.round(x/l*100)+"%)"}
+  else el.textContent=x;
+}
+function animate(){
+  cancelAnimationFrame(raf);
+  var els=document.querySelectorAll("#v-dash .cnt"),bars=document.querySelectorAll("#tools .track i,#mix i"),t0=performance.now();
+  void $("tools").offsetWidth;
+  for(var i=0;i<bars.length;i++)bars[i].style.width=bars[i].getAttribute("data-p")+"%";
+  function step(n){
+    var k=RM?1:Math.min(1,(n-t0)/900),e=1-Math.pow(1-k,3);
+    for(var j=0;j<els.length;j++){var f=+els[j].dataset.f,t=+els[j].dataset.t;paint(els[j],f+(t-f)*e)}
+    if(k<1)raf=requestAnimationFrame(step);
+  }
+  step(t0);
+}
+function tickLive(){
+  var l=$("lv");if(!l)return;
+  l.classList.toggle("off",!lastOk);
+  var n=new Date(),z=function(x){return ("0"+x).slice(-2)},clk=z(n.getHours())+":"+z(n.getMinutes())+":"+z(n.getSeconds());
+  $("lvt").textContent=!lastMs?"กำลังเชื่อมต่อ…":lastOk?"LIVE · "+clk:"ออฟไลน์ · ข้อมูลล่าสุด "+lastAt+" · "+clk;
+}
+
+/* ----- แจ้งเตือนเมื่อสถานะแย่ลง (ปกติ→ใกล้ถึง→เกิน) ----- */
+function checkAlerts(){
+  var cur={},RK={ok:0,wn:1,er:2};
+  S.tools.forEach(function(t){if(t.active)cur[t.id]=st(t)[1]});
+  if(PST)S.tools.forEach(function(t){if(t.active&&(t.id in PST)&&RK[cur[t.id]]>RK[PST[t.id]])toast(t,cur[t.id])});
+  PST=cur;
+}
+function toast(t,k){
+  var s=st(t),er=k==="er",box=$("toasts"),el=document.createElement("div");
+  el.className="toast s-"+k;el.setAttribute("role","alert");
+  el.innerHTML='<div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><b>'+(er?"เกิน Tool Life":"ใกล้ครบ Tool Life")+' · '+esc(t.mc)+'</b><span class="tx">'+esc(t.type)+' · ใช้ไป '+used(t).toLocaleString()+' / '+t.life.toLocaleString()+' ชิ้น ('+Math.round(s[2])+'%)'+(er?' · ควรเปลี่ยนทันที':' · '+eta(t)[0])+'</span></div><button aria-label="ปิด">×</button><i class="bar"></i>';
+  function close(){if(!el.parentNode)return;el.classList.add("out");setTimeout(function(){el.remove()},320)}
+  el.querySelector("button").onclick=close;setTimeout(close,8000);
+  while(box.children.length>=3)box.firstChild.remove();
+  box.appendChild(el);
+  try{navigator.vibrate&&navigator.vibrate(er?[200,100,200]:120)}catch(e){}
+}
+
+/* ----- แสดงผล ----- */
+function counts(list){var c={ok:0,wn:0,er:0};list.forEach(function(t){c[st(t)[1]]++});return c}
+function renderHome(){
+  var c=counts(S.tools.filter(function(t){return t.active}));
+  $("home-pills").innerHTML=(c.er?'<span class="pill p-er">เกิน '+c.er+'</span>':"")+(c.wn?'<span class="pill p-wn">ใกล้ถึง '+c.wn+'</span>':"")+(c.ok?'<span class="pill p-ok">ปกติ '+c.ok+'</span>':"");
+  $("home-sub").textContent=S.tools.length?"สถานะ Tool Life ของทุกเครื่อง":"ยังไม่มีข้อมูล เริ่มจากบันทึกการเปลี่ยนอุปกรณ์";
+}
+function renderDash(){
+  var vis=!$("v-dash").classList.contains("hide"),an=vis&&!RM;
+  var list=S.tools.filter(function(t){return t.active&&(!FL||(TYPES[t.type]||{}).p===FL||t.mc.indexOf(FL)===0)}),c=counts(list),h=$("headline"),sl=$("subline"),ht,st2;
+  if(!S.tools.length){ht="ยังไม่มีข้อมูลอุปกรณ์";st2="เริ่มจากกดปุ่ม บันทึกการเปลี่ยน"}
+  else if(c.er){ht=c.er+" รายการเกิน Tool Life — ควรเปลี่ยนทันที";st2=c.wn?"และอีก "+c.wn+" รายการใกล้ถึงเกณฑ์เตือน":"รายการที่เหลืออยู่ในเกณฑ์ปกติ"}
+  else if(c.wn){ht=c.wn+" รายการใกล้ถึงเกณฑ์เตือน";st2="วางแผนเตรียมอุปกรณ์สำหรับเปลี่ยนได้เลย"}
+  else{ht="ทุกรายการอยู่ในเกณฑ์ปกติ";st2="กำลังติดตามอุปกรณ์ "+list.length+" รายการ"}
+  if(h.textContent!==ht){h.textContent=ht;h.style.animation="none";void h.offsetWidth;h.style.animation=""}
+  if(sl.textContent!==st2)sl.textContent=st2;
+  var n=list.length||1,tw={ok:c.ok/n*100,wn:c.wn/n*100,er:c.er/n*100},pm=an?(PM||{ok:0,wn:0,er:0}):tw,pc=an?(PC||{ok:0,wn:0,er:0}):c;
+  $("mix").innerHTML=["ok","wn","er"].map(function(k){return '<i style="width:'+pm[k]+'%;background:var(--'+k+')" data-p="'+tw[k]+'"></i>'}).join("");
+  $("leg").innerHTML=[["ปกติ","ok"],["ใกล้ถึง","wn"],["เกิน Tool Life","er"]].map(function(k){return '<span><i class="dot" style="background:var(--'+k[1]+')"></i><span><b class="cnt" data-m="n" data-f="'+pc[k[1]]+'" data-t="'+c[k[1]]+'">'+c[k[1]]+'</b>'+k[0]+'</span></span>'}).join("");
+  $("seg").innerHTML=FILTERS.map(function(f){return '<button class="'+(FL===f[0]?"on":"")+'" onclick="setFl(\''+f[0]+'\')">'+f[1]+'</button>'}).join("");
+  list.sort(function(a,b){return st(b)[2]-st(a)[2]});
+  $("tools").innerHTML=list.length?list.map(function(t,i){
+    var s=st(t),u=used(t),p=Math.min(100,s[2]),e=eta(t),pv=vis?PREV[t.id]:undefined,fu=an&&pv?pv.u:(an?0:u),fp=Math.min(100,fu/t.life*100),cls=an?(!pv?" new":pv.u!==u?" flash":""):"";
+    return '<div class="r s-'+s[1]+cls+'" style="--i:'+i+'"><div class="mc"><b>'+esc(t.mc)+'</b><span>'+esc(t.type)+'</span></div>'+
+    '<div class="pg"><div class="track"><i style="width:'+(an?fp:p)+'%" data-p="'+p+'"></i><u style="left:'+t.warn+'%"></u></div><div class="nums"><span class="cnt" data-m="u" data-l="'+t.life+'" data-f="'+fu+'" data-t="'+u+'"><b>'+u.toLocaleString()+'</b> / '+t.life.toLocaleString()+' ชิ้น ('+Math.round(s[2])+'%)</span><span>เปลี่ยนเมื่อ '+esc(t.date)+'</span></div></div>'+
+    '<div class="eta"><b>'+e[0]+'</b><span>'+e[1]+'</span></div><span class="chip">'+s[0]+'</span></div>'}).join(""):'<div class="empty">ไม่มีอุปกรณ์ในกลุ่มนี้</div>';
+  $("hist").innerHTML=S.hist.slice().reverse().map(function(h){return '<div class="log"><span class="d">'+esc(h.date)+'</span><span>'+esc(h.type)+' · <b>'+esc(h.mc)+'</b></span><span class="by">'+esc(h.by)+'</span></div>'}).join("")||'<div class="empty">ยังไม่มีประวัติ</div>';
+  if(vis){PM=tw;PC=c;PREV={};S.tools.forEach(function(t){if(t.active)PREV[t.id]={u:used(t)}});animate()}
+}
+function showNow(){
+  var t=S.tools.filter(function(x){return x.active&&x.mc===v("f-mc")&&x.type===v("f-type")})[0],el=$("now");
+  if(!t){el.innerHTML="เครื่องนี้ยังไม่มีอุปกรณ์ชนิดนี้ที่กำลังใช้งาน";return}
+  el.innerHTML="ตัวที่ใช้อยู่: ใช้ไป <b>"+used(t).toLocaleString()+"</b> / "+t.life.toLocaleString()+" ชิ้น (เปลี่ยนเมื่อ "+esc(t.date)+")";
+}
+function renderAll(){renderHome();renderDash();showNow()}
+
+/* ----- นำทาง ----- */
+function go(view){
+  if(VIEWS.indexOf(view)<0)view="home";
+  VIEWS.forEach(function(k){$("v-"+k).classList.toggle("hide",k!==view)});
+  $("back").classList.toggle("hide",view==="home");
+  $("fab").classList.toggle("hide",view!=="dash");
+  if(view==="record")again();
+  if(view==="dash"){PREV={};PM=null;PC=null}
+  if(location.hash!=="#"+view)location.hash=view;
+  window.scrollTo(0,0);load();
+}
+function tab(t){$("t-st").classList.toggle("hide",t!=="st");$("t-hi").classList.toggle("hide",t!=="hi");$("tb-st").classList.toggle("on",t==="st");$("tb-hi").classList.toggle("on",t==="hi")}
+function setFl(x){FL=x;renderDash()}
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(VIEWS.indexOf(h)<0)h="home";if($("v-"+h).classList.contains("hide"))go(h)});
+
+/* ----- ฟอร์มบันทึก ----- */
+function msg(cls,txt){$("msg").innerHTML=txt?'<div class="'+cls+'">'+txt+'</div>':""}
+function onType(){$("f-life").value=TYPES[v("f-type")].life;showNow()}
+function onMc(){$("f-src").value=v("f-mc");showNow()}
+function again(){msg("","");$("after").classList.add("hide");$("go").classList.remove("hide")}
+function save(){
+  var type=v("f-type"),mc=v("f-mc"),src=v("f-src"),life=+v("f-life"),warn=+v("f-warn"),date=v("f-date"),by=v("f-by").trim();
+  if(!date||!life||!warn){msg("m-er","กรุณากรอกวันที่ Tool Life และ % เตือน");return}
+  if(!by){msg("m-er","กรุณากรอกชื่อหรือรหัสผู้บันทึก");return}
+  var b=$("go");b.disabled=true;msg("","");
+  pull(function(d){
+    if(d===undefined){b.disabled=false;msg("m-er","เชื่อมต่อระบบไม่ได้ ยังไม่ได้บันทึก กรุณาลองใหม่");return}
+    adopt(d);
+    S.tools.forEach(function(t){if(t.active&&t.mc===mc&&t.type===type)t.active=false});
+    S.tools.push(mk(type,mc,src,life,warn,date,S.counters[src]||0));
+    S.hist.push({date:date,type:type,mc:mc,by:by});
+    S.tools=S.tools.filter(function(t){return !t.active}).slice(-50).concat(S.tools.filter(function(t){return t.active}));
+    S.hist=S.hist.slice(-200);
+    push(function(ok){
+      b.disabled=false;
+      if(ok){msg("m-ok","บันทึกแล้ว — "+esc(mc)+" เริ่มนับใหม่ที่ 0");$("go").classList.add("hide");$("after").classList.remove("hide");renderAll()}
+      else msg("m-er","บันทึกไม่สำเร็จ กรุณาลองใหม่")
+    });
+  });
+}
+
+/* ----- เครื่องมือทดสอบ ----- */
+function amsg(ok,t){$("admin-msg").innerHTML='<div class="'+(ok?"m-ok":"m-er")+'">'+t+'</div>'}
+function mkDemo(){
+  if(!confirm("สร้างข้อมูลตัวอย่างจะเขียนทับข้อมูลทั้งหมด ต้องการทำต่อหรือไม่?"))return;
+  S.counters={"Lathe-01":52000,"Lathe-02":31000,"Lathe-03":18000,"Grinding-01":90000,"Grinding-02":44000,"Grinding-03":12000};
+  var d=function(n){var x=new Date();x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};id=0;
+  S.tools=[mk("หินเจียร (Grinding stone)","Grinding-01","Grinding-01",3000,80,d(12),S.counters["Grinding-01"]-2750),mk("หินเจียร (Grinding stone)","Grinding-02","Grinding-02",3000,80,d(5),S.counters["Grinding-02"]-1200),mk("มีดกลึง (Insert)","Lathe-01","Lathe-01",1500,80,d(3),S.counters["Lathe-01"]-1580),mk("มีดกลึง (Insert)","Lathe-02","Lathe-02",1500,80,d(2),S.counters["Lathe-02"]-1260),mk("มีดกลึง (Insert)","Lathe-03","Lathe-03",1500,80,d(1),S.counters["Lathe-03"]-300),mk("หินเจียร (Grinding stone)","Grinding-03","Grinding-03",3000,80,d(1),S.counters["Grinding-03"]-400)];
+  S.hist=S.tools.map(function(t){return {date:t.date,type:t.type,mc:t.mc,by:"ตัวอย่าง"}});
+  push(function(ok){amsg(ok,ok?"สร้างข้อมูลตัวอย่างแล้ว":"บันทึกไม่สำเร็จ");renderAll()});
+}
+function sim(live){
+  pull(function(d){adopt(d);Object.keys(S.counters).forEach(function(k){S.counters[k]+=live===true?Math.floor(Math.random()*40)+5:Math.floor(Math.random()*150)+50});push(function(ok){if(live!==true)amsg(ok,ok?"เพิ่มยอดผลิตจำลองแล้ว":"บันทึกไม่สำเร็จ");checkAlerts();renderAll();if(ok){lastMs=Date.now();tickLive()}})});
+}
+function liveSim(b){
+  if(simT){clearInterval(simT);simT=0;b.textContent="เริ่มจำลองสด";return}
+  sim(true);simT=setInterval(function(){sim(true)},3000);b.textContent="หยุดจำลองสด";
+}
+
+function toggleTheme(){var r=document.documentElement,cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur==="dark"?"light":"dark";r.setAttribute("data-theme",nx);try{localStorage.setItem("tl_theme",nx)}catch(e){}}
+try{var th=localStorage.getItem("tl_theme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
+$("f-mc").innerHTML=opts(MACH);$("f-src").innerHTML=opts(MACH);$("f-type").innerHTML=opts(Object.keys(TYPES));
+$("f-date").value=new Date().toISOString().slice(0,10);$("f-life").value=TYPES[v("f-type")].life;
+var h0=location.hash.slice(1);go(VIEWS.indexOf(h0)<0?"home":h0);
+setInterval(function(){if(document.hidden||!$("v-record").classList.contains("hide"))return;load()},REFRESH_SEC*1000);
+if(API){var ad=document.querySelector("details");if(ad)ad.classList.add("hide")}
+setInterval(tickLive,1000);
+</script>
+</body>
+</html>
