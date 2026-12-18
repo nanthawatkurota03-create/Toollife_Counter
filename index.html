@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f5fa;--card:#fff;--tx:#1b1d3a;--mu:#6b6f8d;--bd:#e3e5f1;--soft:#eef0fb;--pr:#4338ca;--pr2:#312e81;--on-pr:#fff;--ok:#0f9d7a;--wn:#d98a00;--er:#dc2626;--okb:#e3f6f0;--wnb:#fdf1d8;--erb:#fde6e6;--sh:0 1px 2px rgba(35,32,110,.06),0 8px 24px rgba(35,32,110,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="dark"]{--bg:#0f1024;--card:#181a36;--tx:#eceefc;--mu:#9a9eca;--bd:#2a2d52;--soft:#20234a;--pr:#8b87ff;--pr2:#c4c2ff;--on-pr:#0f1024;--ok:#34d3a6;--wn:#f5b942;--er:#ff6b6b;--okb:#12332e;--wnb:#3a2e12;--erb:#3d1b24;--sh:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1024;--card:#181a36;--tx:#eceefc;--mu:#9a9eca;--bd:#2a2d52;--soft:#20234a;--pr:#8b87ff;--pr2:#c4c2ff;--on-pr:#0f1024;--ok:#34d3a6;--wn:#f5b942;--er:#ff6b6b;--okb:#12332e;--wnb:#3a2e12;--erb:#3d1b24;--sh:none}}
+:root{color-scheme:light;--bg:#f4f5fa;--card:#fff;--tx:#1b1d3a;--mu:#6b6f8d;--bd:#e3e5f1;--soft:#eef0fb;--pr:#4338ca;--pr2:#312e81;--on-pr:#fff;--ok:#0f9d7a;--wn:#d98a00;--er:#dc2626;--okb:#e3f6f0;--wnb:#fdf1d8;--erb:#fde6e6;--sh:0 1px 2px rgba(35,32,110,.06),0 8px 24px rgba(35,32,110,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1024;--card:#181a36;--tx:#eceefc;--mu:#9a9eca;--bd:#2a2d52;--soft:#20234a;--pr:#8b87ff;--pr2:#c4c2ff;--on-pr:#0f1024;--ok:#34d3a6;--wn:#f5b942;--er:#ff6b6b;--okb:#12332e;--wnb:#3a2e12;--erb:#3d1b24;--sh:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1024;--card:#181a36;--tx:#eceefc;--mu:#9a9eca;--bd:#2a2d52;--soft:#20234a;--pr:#8b87ff;--pr2:#c4c2ff;--on-pr:#0f1024;--ok:#34d3a6;--wn:#f5b942;--er:#ff6b6b;--okb:#12332e;--wnb:#3a2e12;--erb:#3d1b24;--sh:none}}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
@@ -81,29 +81,47 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:0 0 6px;letter-spacing:
 .live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;opacity:0}
 
 /* แจ้งเตือน */
-.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top,0px));z-index:20;display:flex;flex-direction:column;gap:10px;width:min(440px,calc(100% - 28px));pointer-events:none}
-.toast{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px 12px 16px 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--c);box-shadow:0 12px 32px rgba(20,18,70,.28);transition:opacity .3s,transform .3s}
-.toast.out{opacity:0;transform:translateY(-10px) scale(.97)}
-.toast .bell{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--c)}
-.toast.s-wn .bell{background:var(--wnb)}.toast.s-er .bell{background:var(--erb)}
-.toast .bell svg{width:20px;height:20px;transform-origin:50% 10%}
-.toast b{display:block;font-size:15px}.toast .tx{display:block;font-size:13px;color:var(--mu)}
-.toast button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px}
-.toast .bar{display:none;position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);transform-origin:left}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top,0px));z-index:20;display:flex;flex-direction:column;width:min(440px,calc(100% - 28px));pointer-events:none}
+.toast{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-bottom:10px;padding:14px 8px 17px 14px;max-height:180px;border-radius:18px;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--c) 16%,var(--card)) 0%,var(--card) 68%);
+  border:1px solid color-mix(in srgb,var(--c) 38%,var(--bd));
+  box-shadow:0 16px 36px -10px color-mix(in srgb,var(--c) 55%,rgba(20,18,70,.4)),0 2px 6px rgba(20,18,70,.12);
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  transition:opacity .35s ease,transform .35s cubic-bezier(.4,0,.2,1),max-height .35s ease .05s,margin .35s ease .05s,padding .35s ease .05s,border-width .35s ease .05s}
+.toast.out{opacity:0;transform:translateY(-16px) scale(.96);max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;pointer-events:none}
+.toast .bell{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.toast .bell::before,.toast .bell::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);opacity:0}
+.toast .bell svg{position:relative;z-index:1;width:22px;height:22px;transform-origin:50% 8%}
+.toast .tt{display:block;font-size:15px;font-weight:700;line-height:1.35}
+.toast .ty{display:block;font-size:13px;color:var(--tx);opacity:.85;margin-top:1px}
+.toast .tx{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
+.toast .tx b{color:var(--c)}
+.toast .x{border:0;background:none;color:var(--mu);cursor:pointer;font-size:22px;line-height:1;padding:6px 10px;border-radius:10px;align-self:start}
+.toast .x:hover{background:var(--soft);color:var(--tx)}
+.toast .bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 35%,transparent));transform-origin:left}
+.toast.hold .bar,.toast:hover .bar{animation-play-state:paused}
 @media(prefers-reduced-motion:no-preference){
-  .toast{animation:tin .5s cubic-bezier(.34,1.56,.64,1) backwards}
-  .toast .bell svg{animation:ring 1s ease-in-out .3s 3}
-  .toast .bar{display:block;animation:drain 8s linear forwards}
+  .toast{animation:tin .6s cubic-bezier(.2,.9,.25,1.1) backwards}
+  .toast.s-er{animation:tin .6s cubic-bezier(.2,.9,.25,1.1) backwards,shake .5s ease .55s}
+  .toast::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.3) 50%,transparent 68%);transform:translateX(-130%);animation:shine .95s ease .3s forwards}
+  .toast .bell svg{animation:ring 1.1s ease-in-out .45s 2}
+  .toast .bell::before{animation:ripple 1.7s ease-out .35s 4}
+  .toast .bell::after{animation:ripple 1.7s ease-out 1.05s 3}
+  .toast .bar{animation:drain 8s linear forwards}
   .r.s-wn::before,.r.s-er::before{animation:glow 1.8s ease-in-out infinite}
   .r.s-er::before{animation-duration:.9s}
   .s-wn .chip,.s-er .chip{animation:cring 2.2s ease-out infinite}
   .s-er .chip{animation-duration:1.2s}
-  @keyframes tin{from{opacity:0;transform:translateY(-24px) scale(.94)}}
-  @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+  @keyframes tin{0%{opacity:0;transform:translateY(-34px) scale(.9)}55%{opacity:1;transform:translateY(6px) scale(1.015)}100%{transform:none}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+  @keyframes shine{to{transform:translateX(130%)}}
+  @keyframes ripple{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+  @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-15deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}}
   @keyframes drain{to{transform:scaleX(0)}}
   @keyframes glow{50%{box-shadow:0 0 14px 3px var(--c)}}
   @keyframes cring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
 }
+@media(prefers-reduced-motion:reduce){.toast .bar{display:none}}
 
 /* ฟอร์มบันทึก */
 .panel{max-width:480px;margin:0 auto}
@@ -111,6 +129,11 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:0 0 6px;letter-spacing:
 .card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;box-shadow:var(--sh);margin-top:16px}
 label{display:block;font-size:13px;font-weight:500;color:var(--mu);margin:16px 0 6px}label:first-child{margin-top:0}
 input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);min-height:50px}
+.dt{position:relative}
+.dt input{position:relative;display:block;min-width:0;padding-right:48px;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:left}
+.dt input::-webkit-date-and-time-value{text-align:left}
+.dt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.dt svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--pr);pointer-events:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .now{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px;color:var(--mu)}.now b{color:var(--tx)}
 .btn{width:100%;margin-top:20px;padding:15px;background:var(--pr);color:var(--on-pr);border:0;border-radius:13px;font-weight:600;font-size:17px;cursor:pointer}
@@ -188,7 +211,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--b
   <h2>บันทึกการเปลี่ยนอุปกรณ์</h2>
   <p class="sub">บันทึกแล้วระบบจะเริ่มนับ Tool Life ใหม่ที่ 0</p>
   <div class="card">
-    <label for="f-date">วันที่เปลี่ยน</label><input type="date" id="f-date">
+    <label for="f-date">วันที่เปลี่ยน</label><div class="dt"><input type="date" id="f-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></div>
     <label for="f-mc">เครื่อง</label><select id="f-mc" onchange="onMc()"></select>
     <label for="f-type">ชนิดอุปกรณ์</label><select id="f-type" onchange="onType()"></select>
     <div class="now" id="now"></div>
@@ -218,6 +241,7 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--b
 var API="";
 /* ===== ดึงยอดผลิตจากแอปบันทึกการผลิต (KUROTA-PDIT) — ใช้ URL เดียวกับ API_URL ในแอปนั้น ===== */
 var PROD_API="https://script.google.com/macros/s/AKfycbx7QTQ1nbmRl35Ms3Ld2T3KSkLlTZePcVJUqncttrGLzQOGflwYbELvbujQtw4VBNyWuw/exec";
+var PROD_TOKEN=""; // ถ้าแอปบันทึกการผลิตยังบังคับใช้รหัส ให้ใส่รหัสไว้ตรงนี้ครั้งเดียว ผู้ใช้จะไม่ต้องกรอกเอง
 var PROD_TTL=30000; // ดึงยอดใหม่ไม่ถี่กว่านี้ (มิลลิวินาที)
 /* รายชื่อเครื่อง/กระบวนการ = เหมือน processesByProduct ในแอปบันทึกการผลิต (เพิ่ม/แก้ที่นี่เมื่อแอปนั้นเปลี่ยน) */
 var PRODS=["SOP","SWP","VBA","VOP"];
@@ -236,6 +260,7 @@ var S={counters:{},tools:[],hist:[]},id=0,FL="",VIEWS=["home","dash","record"],l
 var PREV={},PM=null,PC=null,raf=0,simT=0,RM=false,PST=null;
 try{RM=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
 
+function today(){var n=new Date();return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function v(i){return document.getElementById(i).value}
 function $(i){return document.getElementById(i)}
@@ -266,16 +291,15 @@ function srcKey(p,q){return p+"||"+q}
 function srcParts(k){var i=String(k).indexOf("||");return i<0?null:[k.slice(0,i),k.slice(i+2)]}
 function srcLabel(k){var a=srcParts(k);return a?a[0]+" · "+a[1]:k}
 function ptoken(){
-  var t=localStorage.getItem("tl_ptoken")||localStorage.getItem("pl_token")||"";
-  if(!t){t=(prompt("กรอกรหัสเข้าใช้งานของแอปบันทึกการผลิต")||"").trim();if(t)localStorage.setItem("tl_ptoken",t)}
-  return t;
+  /* ไม่ถามรหัสผู้ใช้อีกต่อไป — ใช้ PROD_TOKEN (ถ้าตั้งไว้) หรือค่าที่เคยเก็บไว้ในเครื่อง ไม่มีก็ส่งค่าว่าง */
+  try{return PROD_TOKEN||localStorage.getItem("tl_ptoken")||localStorage.getItem("pl_token")||""}catch(e){return PROD_TOKEN}
 }
 function prodTotals(prod){
   return fetch(PROD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"getProcessGrandTotals",args:[prod],token:ptoken()}),redirect:"follow"})
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
     .then(function(j){
       if(j&&j.ok){var r=j.result||{};Object.keys(r).forEach(function(q){PT[srcKey(prod,q)]=Number(r[q])||0});return r}
-      if(j&&j.error==="unauthorized")localStorage.removeItem("tl_ptoken");
+      if(j&&j.error==="unauthorized")throw new Error("แอปบันทึกการผลิตยังต้องใช้รหัส — ใส่รหัสที่ PROD_TOKEN ในโค้ด หรือเปิดสิทธิ์อ่านยอดฝั่ง Apps Script");
       throw new Error((j&&j.error)||"ดึงยอดผลิตไม่สำเร็จ");
     });
 }
@@ -336,11 +360,28 @@ function checkAlerts(){
   PST=cur;
 }
 function toast(t,k){
-  var s=st(t),er=k==="er",box=$("toasts"),el=document.createElement("div");
+  var s=st(t),er=k==="er",box=$("toasts"),el=document.createElement("div"),done=false;
   el.className="toast s-"+k;el.setAttribute("role","alert");
-  el.innerHTML='<div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><b>'+(er?"เกิน Tool Life":"ใกล้ครบ Tool Life")+' · '+esc(t.mc)+'</b><span class="tx">'+esc(t.type)+' · ใช้ไป '+used(t).toLocaleString()+' / '+t.life.toLocaleString()+' ชิ้น ('+Math.round(s[2])+'%)'+(er?' · ควรเปลี่ยนทันที':' · '+eta(t)[0])+'</span></div><button aria-label="ปิด">×</button><i class="bar"></i>';
-  function close(){if(!el.parentNode)return;el.classList.add("out");setTimeout(function(){el.remove()},320)}
-  el.querySelector("button").onclick=close;setTimeout(close,8000);
+  el.innerHTML='<div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>'+
+    '<div><span class="tt">'+(er?"เกิน Tool Life":"ใกล้ครบ Tool Life")+' · '+esc(t.mc)+'</span><span class="ty">'+esc(t.type)+'</span>'+
+    '<span class="tx">ใช้ไป '+used(t).toLocaleString()+' / '+t.life.toLocaleString()+' ชิ้น · <b>'+Math.round(s[2])+'%</b>'+(er?' · ควรเปลี่ยนทันที':' · '+esc(eta(t)[0]))+'</span></div>'+
+    '<button class="x" aria-label="ปิด">×</button><i class="bar"></i>';
+  function close(dx){
+    if(done)return;done=true;
+    el.style.opacity="";el.style.transition="";
+    if(dx)el.style.transform="translateX("+(dx>0?"":"-")+"120%)";
+    el.classList.add("out");
+    setTimeout(function(){el.remove()},560);
+  }
+  el.querySelector(".x").onclick=function(){close()};
+  /* ปิดเองเมื่อแถบเวลาหมด (หยุดชั่วคราวเมื่อเอาเมาส์ชี้/แตะค้าง) */
+  if(RM)setTimeout(close,8000);else el.querySelector(".bar").addEventListener("animationend",function(){close()});
+  /* ปัดซ้าย/ขวาเพื่อปิด */
+  var x0=0,dx=0,drag=false;
+  el.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest("button"))return;drag=true;x0=e.clientX;dx=0;el.classList.add("hold");el.style.transition="none";try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener("pointermove",function(e){if(!drag)return;dx=e.clientX-x0;el.style.transform="translateX("+dx+"px)";el.style.opacity=String(Math.max(.25,1-Math.abs(dx)/260))});
+  function end(){if(!drag)return;drag=false;el.classList.remove("hold");if(Math.abs(dx)>80)close(dx);else{el.style.transition="";el.style.transform="";el.style.opacity=""}}
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
   while(box.children.length>=3)box.firstChild.remove();
   box.appendChild(el);
   try{navigator.vibrate&&navigator.vibrate(er?[200,100,200]:120)}catch(e){}
@@ -388,7 +429,7 @@ function go(view){
   VIEWS.forEach(function(k){$("v-"+k).classList.toggle("hide",k!==view)});
   $("back").classList.toggle("hide",view==="home");
   $("fab").classList.toggle("hide",view!=="dash");
-  if(view==="record"){again();showSrc()}
+  if(view==="record"){again();showSrc();$("f-date").value=today()}
   if(view==="dash"){PREV={};PM=null;PC=null}
   if(location.hash!=="#"+view)location.hash=view;
   window.scrollTo(0,0);load();
@@ -449,7 +490,9 @@ function liveSim(b){
 function toggleTheme(){var r=document.documentElement,cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur==="dark"?"light":"dark";r.setAttribute("data-theme",nx);try{localStorage.setItem("tl_theme",nx)}catch(e){}}
 try{var th=localStorage.getItem("tl_theme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
 $("f-mc").innerHTML=opts(MACH);$("f-sp").innerHTML=opts(PRODS);$("f-sq").innerHTML=opts(PROCS[PRODS[0]]);$("f-type").innerHTML=opts(Object.keys(TYPES));
-$("f-date").value=new Date().toISOString().slice(0,10);$("f-life").value=TYPES[v("f-type")].life;
+$("f-date").value=today();
+if(/Firefox/.test(navigator.userAgent))$("f-date").addEventListener("click",function(){try{this.showPicker()}catch(e){}});
+$("f-life").value=TYPES[v("f-type")].life;
 var h0=location.hash.slice(1);go(VIEWS.indexOf(h0)<0?"home":h0);
 setInterval(function(){if(document.hidden||!$("v-record").classList.contains("hide"))return;load()},REFRESH_SEC*1000);
 if(API){var ad=document.querySelector("details");if(ad)ad.classList.add("hide")}
