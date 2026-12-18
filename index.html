@@ -196,7 +196,9 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--b
       <div><label for="f-life">Tool Life (ชิ้น)</label><input type="number" id="f-life" min="1" inputmode="numeric"></div>
       <div><label for="f-warn">เตือนที่ (%)</label><input type="number" id="f-warn" value="80" min="1" max="99" inputmode="numeric"></div>
     </div>
-    <label for="f-src">ตัวนับยอดผลิตที่ใช้</label><select id="f-src"></select>
+    <label for="f-sp">ดึงยอดผลิตจาก — ผลิตภัณฑ์</label><select id="f-sp" onchange="onSp()"></select>
+    <label for="f-sq">ดึงยอดผลิตจาก — เครื่อง / กระบวนการ</label><select id="f-sq" onchange="showSrc()"></select>
+    <div class="now" id="srcnow"></div>
     <label for="f-by">ผู้บันทึก</label><input id="f-by" placeholder="ชื่อ / รหัสพนักงาน" autocomplete="off">
     <button class="btn" id="go" onclick="save()">บันทึกการเปลี่ยน</button>
     <div id="msg" role="status"></div>
@@ -214,6 +216,18 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--b
 <script>
 /* ===== ตั้งค่า: วาง URL ของ Apps Script Web App (Code.gs) ที่นี่ เว้นว่าง = ใช้ localStorage ในเบราว์เซอร์นี้ ===== */
 var API="";
+/* ===== ดึงยอดผลิตจากแอปบันทึกการผลิต (KUROTA-PDIT) — ใช้ URL เดียวกับ API_URL ในแอปนั้น ===== */
+var PROD_API="https://script.google.com/macros/s/AKfycbx7QTQ1nbmRl35Ms3Ld2T3KSkLlTZePcVJUqncttrGLzQOGflwYbELvbujQtw4VBNyWuw/exec";
+var PROD_TTL=30000; // ดึงยอดใหม่ไม่ถี่กว่านี้ (มิลลิวินาที)
+/* รายชื่อเครื่อง/กระบวนการ = เหมือน processesByProduct ในแอปบันทึกการผลิต (เพิ่ม/แก้ที่นี่เมื่อแอปนั้นเปลี่ยน) */
+var PRODS=["SOP","SWP","VBA","VOP"];
+var PROCS={
+  SOP:['Lathe Auto (B08-01)','Lathe Auto (B12-13)','Lathe Auto (B12-24)','Lathe Auto (B12-28)','Cold Forging (SOP)','Lathe SOP (Set 1)','Lathe SOP (Set 2)','Lathe SOP (Set 6)','Lathe SOP (Set 7)','Lathe 2 11070 11090','Rolling 11070 11090','Roll Slit SOP','Grinding SOP (Set 3)','Grinding SOP (Set 4)','Grinding SOP (Set 5)','Grinding SOP (Set 6)','Grinding SOP (Set 7)','Gr 1 11070 11090','Gr 2 11070 11090','Induction','Screening 1 SOP','Screening 100 SOP'],
+  SWP:['Grinding 1 SWP (Set 1)','Grinding 1 SWP (Set 2)','Lathe 1,2 + Gr 2 (Set 1)','Lathe 1,2 + Gr 2 (Set 2)','Lathe 1,2 + Gr 2 (Set 4)','Milling Small SWP','Deburring Small SWP','Grinding Small SWP','Screening 100 SWP (Change Box)','Screening 100 SWP'],
+  VBA:['Lathe OP1 (B23-16)','Lathe OP1 (B23-17)','Lathe OP1 (B15-03)','Lathe OP1 (B10-15)','Lathe OP1 (B13-11)','Lathe OP1 (B15-02)','Lathe OP1 (B12-01)','Lathe OP2 (B05-07)','Lathe OP2 (B07-07)','Lathe OP2 (B07-04)','Lathe OP2 (B11-32)','Lathe OP2 (B12-23)','Lathe OP2 (B12-29)','Screening 1 VBA','Screening 1 VBA (Plunger)','Screening 100 VBA (Plunger)','Screening 100 VBA'],
+  VOP:['Lathe Auto (B22-01)','Lathe Auto (B23-01)','Lathe Auto (B13-06)','Lathe Auto (B17-16)','Lathe 1,2 (10230)','Drilling (10290)','Deburring (10290)','Grinding 1','Grinding 2','Grinding 3','Camera','Screening 100 VOP']
+};
+var PT={},pAt=0,pBusy=false; // PT = ยอดสะสมล่าสุดที่ดึงมา (key = "SOP||ชื่อกระบวนการ")
 var REFRESH_SEC=10;
 var TYPES={"หินเจียร (Grinding stone)":{p:"Grinding",life:3000},"มีดกลึง (Insert)":{p:"Lathe",life:1500},"ดอกกัด (Endmill)":{p:"Milling",life:2000}};
 var MACH=["Lathe-01","Lathe-02","Lathe-03","Grinding-01","Grinding-02","Grinding-03"];
@@ -247,9 +261,43 @@ function eta(t){
   if(rate<=0)return ["-","ยังไม่มีข้อมูลอัตราใช้"];
   return ["ประมาณ "+Math.ceil(left/rate)+" วัน","ที่อัตรา "+Math.round(rate).toLocaleString()+" ชิ้น/วัน"];
 }
+/* ----- ยอดผลิตจากแอปบันทึกการผลิต ----- */
+function srcKey(p,q){return p+"||"+q}
+function srcParts(k){var i=String(k).indexOf("||");return i<0?null:[k.slice(0,i),k.slice(i+2)]}
+function srcLabel(k){var a=srcParts(k);return a?a[0]+" · "+a[1]:k}
+function ptoken(){
+  var t=localStorage.getItem("tl_ptoken")||localStorage.getItem("pl_token")||"";
+  if(!t){t=(prompt("กรอกรหัสเข้าใช้งานของแอปบันทึกการผลิต")||"").trim();if(t)localStorage.setItem("tl_ptoken",t)}
+  return t;
+}
+function prodTotals(prod){
+  return fetch(PROD_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"getProcessGrandTotals",args:[prod],token:ptoken()}),redirect:"follow"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    .then(function(j){
+      if(j&&j.ok){var r=j.result||{};Object.keys(r).forEach(function(q){PT[srcKey(prod,q)]=Number(r[q])||0});return r}
+      if(j&&j.error==="unauthorized")localStorage.removeItem("tl_ptoken");
+      throw new Error((j&&j.error)||"ดึงยอดผลิตไม่สำเร็จ");
+    });
+}
+function applyPT(){Object.keys(PT).forEach(function(k){S.counters[k]=PT[k]})}
+function refreshCounters(force,cb){
+  var prods={};S.tools.forEach(function(t){var a=t.active&&srcParts(t.src);if(a)prods[a[0]]=1});
+  var list=Object.keys(prods);
+  if(!list.length||pBusy||(!force&&Date.now()-pAt<PROD_TTL)){if(cb)cb();return}
+  pBusy=true;
+  Promise.all(list.map(prodTotals)).then(function(){pAt=Date.now();applyPT()},function(){}).then(function(){pBusy=false;if(cb)cb()});
+}
+function onSp(){$("f-sq").innerHTML=opts(PROCS[v("f-sp")]);showSrc()}
+function showSrc(){
+  var k=srcKey(v("f-sp"),v("f-sq")),el=$("srcnow");
+  function show(){el.innerHTML=k in PT?"ยอดสะสมปัจจุบันของเครื่องนี้: <b>"+PT[k].toLocaleString()+"</b> ชิ้น (จะเริ่มนับ Tool Life จากยอดนี้)":"เครื่องนี้ยังไม่มียอดผลิตในระบบ (นับเริ่มที่ 0)"}
+  el.innerHTML="กำลังดึงยอดผลิต…";
+  prodTotals(v("f-sp")).then(function(){if(k===srcKey(v("f-sp"),v("f-sq")))show()},function(e){el.innerHTML="ดึงยอดผลิตไม่ได้: "+esc(e.message)});
+}
 function load(){
   pull(function(d){
-    lastOk=d!==undefined;if(d!==undefined)adopt(d);
+    lastOk=d!==undefined;if(d!==undefined){adopt(d);applyPT()}
+    refreshCounters(false,function(){if(pAt)renderAll()});
     var n=new Date();lastMs=n.getTime();lastAt=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);
     checkAlerts();renderAll();tickLive();
   });
@@ -321,7 +369,7 @@ function renderDash(){
   list.sort(function(a,b){return st(b)[2]-st(a)[2]});
   $("tools").innerHTML=list.length?list.map(function(t,i){
     var s=st(t),u=used(t),p=Math.min(100,s[2]),e=eta(t),pv=vis?PREV[t.id]:undefined,fu=an&&pv?pv.u:(an?0:u),fp=Math.min(100,fu/t.life*100),cls=an?(!pv?" new":pv.u!==u?" flash":""):"";
-    return '<div class="r s-'+s[1]+cls+'" style="--i:'+i+'"><div class="mc"><b>'+esc(t.mc)+'</b><span>'+esc(t.type)+'</span></div>'+
+    return '<div class="r s-'+s[1]+cls+'" style="--i:'+i+'"><div class="mc"><b>'+esc(t.mc)+'</b><span>'+esc(t.type)+'</span><span>ยอดจาก: '+esc(srcLabel(t.src))+'</span></div>'+
     '<div class="pg"><div class="track"><i style="width:'+(an?fp:p)+'%" data-p="'+p+'"></i><u style="left:'+t.warn+'%"></u></div><div class="nums"><span class="cnt" data-m="u" data-l="'+t.life+'" data-f="'+fu+'" data-t="'+u+'"><b>'+u.toLocaleString()+'</b> / '+t.life.toLocaleString()+' ชิ้น ('+Math.round(s[2])+'%)</span><span>เปลี่ยนเมื่อ '+esc(t.date)+'</span></div></div>'+
     '<div class="eta"><b>'+e[0]+'</b><span>'+e[1]+'</span></div><span class="chip">'+s[0]+'</span></div>'}).join(""):'<div class="empty">ไม่มีอุปกรณ์ในกลุ่มนี้</div>';
   $("hist").innerHTML=S.hist.slice().reverse().map(function(h){return '<div class="log"><span class="d">'+esc(h.date)+'</span><span>'+esc(h.type)+' · <b>'+esc(h.mc)+'</b></span><span class="by">'+esc(h.by)+'</span></div>'}).join("")||'<div class="empty">ยังไม่มีประวัติ</div>';
@@ -340,7 +388,7 @@ function go(view){
   VIEWS.forEach(function(k){$("v-"+k).classList.toggle("hide",k!==view)});
   $("back").classList.toggle("hide",view==="home");
   $("fab").classList.toggle("hide",view!=="dash");
-  if(view==="record")again();
+  if(view==="record"){again();showSrc()}
   if(view==="dash"){PREV={};PM=null;PC=null}
   if(location.hash!=="#"+view)location.hash=view;
   window.scrollTo(0,0);load();
@@ -352,16 +400,20 @@ window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(
 /* ----- ฟอร์มบันทึก ----- */
 function msg(cls,txt){$("msg").innerHTML=txt?'<div class="'+cls+'">'+txt+'</div>':""}
 function onType(){$("f-life").value=TYPES[v("f-type")].life;showNow()}
-function onMc(){$("f-src").value=v("f-mc");showNow()}
+function onMc(){showNow()}
 function again(){msg("","");$("after").classList.add("hide");$("go").classList.remove("hide")}
 function save(){
-  var type=v("f-type"),mc=v("f-mc"),src=v("f-src"),life=+v("f-life"),warn=+v("f-warn"),date=v("f-date"),by=v("f-by").trim();
+  var type=v("f-type"),mc=v("f-mc"),sp=v("f-sp"),sq=v("f-sq"),src=srcKey(sp,sq),life=+v("f-life"),warn=+v("f-warn"),date=v("f-date"),by=v("f-by").trim();
+  if(!sq){msg("m-er","กรุณาเลือกเครื่อง/กระบวนการที่จะดึงยอดผลิต");return}
   if(!date||!life||!warn){msg("m-er","กรุณากรอกวันที่ Tool Life และ % เตือน");return}
   if(!by){msg("m-er","กรุณากรอกชื่อหรือรหัสผู้บันทึก");return}
   var b=$("go");b.disabled=true;msg("","");
+  /* ต้องได้ยอดสะสมล่าสุดจากแอปผลิตก่อน เพื่อใช้เป็นจุดเริ่มนับ (base) — ถ้าดึงไม่ได้จะไม่บันทึก กันนับผิด */
+  prodTotals(sp).then(function(){pAt=Date.now();doSave()},function(e){b.disabled=false;msg("m-er","ดึงยอดผลิตจากแอปบันทึกการผลิตไม่ได้ ยังไม่ได้บันทึก ("+esc(e.message)+")")});
+  function doSave(){
   pull(function(d){
     if(d===undefined){b.disabled=false;msg("m-er","เชื่อมต่อระบบไม่ได้ ยังไม่ได้บันทึก กรุณาลองใหม่");return}
-    adopt(d);
+    adopt(d);applyPT();
     S.tools.forEach(function(t){if(t.active&&t.mc===mc&&t.type===type)t.active=false});
     S.tools.push(mk(type,mc,src,life,warn,date,S.counters[src]||0));
     S.hist.push({date:date,type:type,mc:mc,by:by});
@@ -369,10 +421,11 @@ function save(){
     S.hist=S.hist.slice(-200);
     push(function(ok){
       b.disabled=false;
-      if(ok){msg("m-ok","บันทึกแล้ว — "+esc(mc)+" เริ่มนับใหม่ที่ 0");$("go").classList.add("hide");$("after").classList.remove("hide");renderAll()}
+      if(ok){msg("m-ok","บันทึกแล้ว — "+esc(mc)+" เริ่มนับใหม่ที่ 0 (ดึงยอดจาก "+esc(srcLabel(src))+")");$("go").classList.add("hide");$("after").classList.remove("hide");renderAll()}
       else msg("m-er","บันทึกไม่สำเร็จ กรุณาลองใหม่")
     });
   });
+  }
 }
 
 /* ----- เครื่องมือทดสอบ ----- */
@@ -395,7 +448,7 @@ function liveSim(b){
 
 function toggleTheme(){var r=document.documentElement,cur=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur==="dark"?"light":"dark";r.setAttribute("data-theme",nx);try{localStorage.setItem("tl_theme",nx)}catch(e){}}
 try{var th=localStorage.getItem("tl_theme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
-$("f-mc").innerHTML=opts(MACH);$("f-src").innerHTML=opts(MACH);$("f-type").innerHTML=opts(Object.keys(TYPES));
+$("f-mc").innerHTML=opts(MACH);$("f-sp").innerHTML=opts(PRODS);$("f-sq").innerHTML=opts(PROCS[PRODS[0]]);$("f-type").innerHTML=opts(Object.keys(TYPES));
 $("f-date").value=new Date().toISOString().slice(0,10);$("f-life").value=TYPES[v("f-type")].life;
 var h0=location.hash.slice(1);go(VIEWS.indexOf(h0)<0?"home":h0);
 setInterval(function(){if(document.hidden||!$("v-record").classList.contains("hide"))return;load()},REFRESH_SEC*1000);
